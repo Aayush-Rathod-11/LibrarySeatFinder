@@ -13,23 +13,30 @@ import java.util.*;
 
 public class BookingService {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
-    public interface Result { void done(String message); }
+
+    public interface Result {
+        void done(String message);
+    }
 
     public void reserveSeat(String seatId, Result callback) {
         String uid = FirebaseAuth.getInstance().getUid();
-        if (uid == null) { callback.done("Please log in again."); return; }
+        if (uid == null) {
+            callback.done("Please log in again.");
+            return;
+        }
         DocumentReference seatRef = db.collection("seats").document(seatId);
         DocumentReference bookingRef = db.collection("reservations").document();
         long now = System.currentTimeMillis();
-        Timestamp created = new Timestamp(now / 1000, (int)((now % 1000) * 1_000_000));
+        Timestamp created = new Timestamp(now / 1000, (int) ((now % 1000) * 1_000_000));
         Timestamp checkDeadline = new Timestamp((now + 10 * 60_000L) / 1000,
-            (int)(((now + 10 * 60_000L) % 1000) * 1_000_000));
+                (int) (((now + 10 * 60_000L) % 1000) * 1_000_000));
         Timestamp end = new Timestamp((now + 60 * 60_000L) / 1000,
-            (int)(((now + 60 * 60_000L) % 1000) * 1_000_000));
+                (int) (((now + 60 * 60_000L) % 1000) * 1_000_000));
 
         db.runTransaction((Transaction.Function<Void>) transaction -> {
             DocumentSnapshot seat = transaction.get(seatRef);
-            if (!seat.exists()) throw new IllegalStateException("Seat does not exist.");
+            if (!seat.exists())
+                throw new IllegalStateException("Seat does not exist.");
             String status = seat.getString("status");
             String activeId = seat.getString("activeReservationId");
             if ("RESERVED".equals(status) || "OCCUPIED".equals(status)) {
@@ -50,7 +57,7 @@ public class BookingService {
             transaction.set(seatRef, seatUpdate, SetOptions.merge());
             return null;
         }).addOnSuccessListener(unused -> callback.done("Seat reserved! Check in within 10 minutes."))
-          .addOnFailureListener(e -> callback.done("Booking failed: " + e.getMessage()));
+                .addOnFailureListener(e -> callback.done("Booking failed: " + e.getMessage()));
     }
 
     public void checkIn(String reservationId, Result callback) {
@@ -58,9 +65,12 @@ public class BookingService {
         DocumentReference bookingRef = db.collection("reservations").document(reservationId);
         db.runTransaction((Transaction.Function<Void>) transaction -> {
             DocumentSnapshot booking = transaction.get(bookingRef);
-            if (!booking.exists()) throw new IllegalStateException("Booking not found.");
-            if (!uid.equals(booking.getString("userId"))) throw new IllegalStateException("This is not your booking.");
-            if (!"RESERVED".equals(booking.getString("status"))) throw new IllegalStateException("Booking is not awaiting check-in.");
+            if (!booking.exists())
+                throw new IllegalStateException("Booking not found.");
+            if (!uid.equals(booking.getString("userId")))
+                throw new IllegalStateException("This is not your booking.");
+            if (!"RESERVED".equals(booking.getString("status")))
+                throw new IllegalStateException("Booking is not awaiting check-in.");
             Timestamp deadline = booking.getTimestamp("checkInDeadline");
             if (deadline == null || System.currentTimeMillis() > deadline.toDate().getTime())
                 throw new IllegalStateException("Check-in deadline passed. Refresh seats and try again.");
@@ -74,7 +84,7 @@ public class BookingService {
             transaction.update(seatRef, "status", "OCCUPIED");
             return null;
         }).addOnSuccessListener(unused -> callback.done("Check-in successful!"))
-          .addOnFailureListener(e -> callback.done("Check-in failed: " + e.getMessage()));
+                .addOnFailureListener(e -> callback.done("Check-in failed: " + e.getMessage()));
     }
 
     public void cancel(String reservationId, Result callback) {
@@ -82,8 +92,10 @@ public class BookingService {
         DocumentReference bookingRef = db.collection("reservations").document(reservationId);
         db.runTransaction((Transaction.Function<Void>) transaction -> {
             DocumentSnapshot booking = transaction.get(bookingRef);
-            if (!booking.exists()) throw new IllegalStateException("Booking not found.");
-            if (!uid.equals(booking.getString("userId"))) throw new IllegalStateException("Not your booking.");
+            if (!booking.exists())
+                throw new IllegalStateException("Booking not found.");
+            if (!uid.equals(booking.getString("userId")))
+                throw new IllegalStateException("Not your booking.");
             String status = booking.getString("status");
             if (!"RESERVED".equals(status) && !"CHECKED_IN".equals(status))
                 throw new IllegalStateException("Booking is no longer active.");
@@ -97,6 +109,6 @@ public class BookingService {
             }
             return null;
         }).addOnSuccessListener(unused -> callback.done("Booking cancelled."))
-          .addOnFailureListener(e -> callback.done("Cancellation failed: " + e.getMessage()));
+                .addOnFailureListener(e -> callback.done("Cancellation failed: " + e.getMessage()));
     }
 }
