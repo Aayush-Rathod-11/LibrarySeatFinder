@@ -9,7 +9,6 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.Transaction;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.*;
 
 public class BookingService {
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
