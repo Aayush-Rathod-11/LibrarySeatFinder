@@ -12,7 +12,6 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.*;
 
 public class MyBookingsActivity extends AppCompatActivity {
     private final List<String> ids = new ArrayList<>();
