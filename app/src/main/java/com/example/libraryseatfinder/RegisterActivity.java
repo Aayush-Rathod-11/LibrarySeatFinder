@@ -11,7 +11,6 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.*;
 
 public class RegisterActivity extends AppCompatActivity {
     @Override
