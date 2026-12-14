@@ -11,9 +11,11 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.*;
 
 public class RegisterActivity extends AppCompatActivity {
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
         EditText emailInput = findViewById(R.id.emailInput);
@@ -28,23 +30,25 @@ public class RegisterActivity extends AppCompatActivity {
                 return;
             }
             FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(task -> {
-                    if (!task.isSuccessful()) {
-                        Toast.makeText(this, "Registration failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
-                    Map<String, Object> user = new HashMap<>();
-                    user.put("email", email);
-                    user.put("role", "STUDENT");
-                    user.put("createdAt", FieldValue.serverTimestamp());
-                    FirebaseFirestore.getInstance().collection("users").document(uid).set(user)
-                        .addOnSuccessListener(unused -> {
-                            startActivity(new Intent(this, DashboardActivity.class));
-                            finish();
-                        })
-                        .addOnFailureListener(e -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
-                });
+                    .addOnCompleteListener(task -> {
+                        if (!task.isSuccessful()) {
+                            Toast.makeText(this, "Registration failed: " + task.getException().getMessage(),
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+                        Map<String, Object> user = new HashMap<>();
+                        user.put("email", email);
+                        user.put("role", "STUDENT");
+                        user.put("createdAt", FieldValue.serverTimestamp());
+                        FirebaseFirestore.getInstance().collection("users").document(uid).set(user)
+                                .addOnSuccessListener(unused -> {
+                                    startActivity(new Intent(this, DashboardActivity.class));
+                                    finish();
+                                })
+                                .addOnFailureListener(
+                                        e -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+                    });
         });
     }
 }
